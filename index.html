@@ -11,15 +11,14 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   :root {
-    /* полностью голубая гамма, янтарь только в мелких деталях */
     --bg:          #080b0e;
     --bg-2:        #0e1418;
-    --fg:          #a8d4f0;   /* основной голубой */
-    --fg-bright:   #cde8fa;   /* светлый голубой — заголовок */
-    --fg-soft:     #7fb8d8;   /* мягкий голубой — вторая часть лого */
+    --fg:          #a8d4f0;
+    --fg-bright:   #cde8fa;
+    --fg-soft:     #7fb8d8;
     --fg-dim:      #5c7f95;
     --fg-mid:      #7fa8c0;
-    --accent:      #d9a35c;   /* янтарь только для точек и курсора */
+    --accent:      #d9a35c;
     --line:        #182630;
     --line-bright: #24384a;
   }
@@ -62,7 +61,18 @@
     image-rendering: crisp-edges;
   }
 
-  /* ─── верхний статус-бар ─── */
+  /* снег — поверх волны, но под UI */
+  #snow-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 2;
+    display: block;
+    pointer-events: none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
   .topbar {
     position: fixed;
     top: 0; left: 0; right: 0;
@@ -97,7 +107,6 @@
   .topbar-left, .topbar-right { display: flex; align-items: center; gap: 16px; }
   .topbar .sep { color: var(--line-bright); }
 
-  /* ─── центр ─── */
   .hero {
     position: fixed;
     inset: 0;
@@ -105,7 +114,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    z-index: 2;
+    z-index: 3;
     padding: 40px 24px;
     pointer-events: none;
   }
@@ -124,13 +133,12 @@
     margin: 0 8px;
   }
 
-  /* ─── ЛОГО ─── */
   .hero-title {
     font-size: clamp(48px, 12vw, 140px);
     font-weight: 300;
     letter-spacing: -0.03em;
     line-height: 0.95;
-    color: var(--fg-bright);   /* oto — светлый голубой */
+    color: var(--fg-bright);
     text-align: center;
     margin-bottom: 12px;
     opacity: 0;
@@ -138,7 +146,6 @@
     position: relative;
     text-shadow: 0 0 40px rgba(120,180,220,0.2);
   }
-  /* nami — тоже голубой, но чуть темнее/мягче */
   .hero-title .accent {
     color: var(--fg-soft);
     font-weight: 400;
@@ -172,7 +179,6 @@
   }
   .hero-sub .dim { color: var(--fg-dim); }
 
-  /* ─── кнопка ─── */
   .listen-btn {
     position: relative;
     display: inline-flex;
@@ -217,7 +223,6 @@
   }
   .listen-btn:hover .arrow { transform: translateX(6px); }
 
-  /* ─── подсказка снизу ─── */
   .hero-footer {
     position: fixed;
     bottom: 24px;
@@ -237,14 +242,13 @@
   }
   .hero-footer .sep { color: var(--line-bright); }
 
-  /* угловые маркеры */
   .corner {
     position: fixed;
     width: 20px; height: 20px;
     border-color: var(--line-bright);
     border-style: solid;
     border-width: 0;
-    z-index: 3;
+    z-index: 4;
     pointer-events: none;
   }
   .corner.tl { top: 46px; left: 18px;  border-top-width: 1px;    border-left-width: 1px;  }
@@ -252,7 +256,6 @@
   .corner.bl { bottom: 46px; left: 18px;  border-bottom-width: 1px; border-left-width: 1px;  }
   .corner.br { bottom: 46px; right: 18px; border-bottom-width: 1px; border-right-width: 1px; }
 
-  /* разделитель — голубой */
   .hero-divider {
     width: 60px;
     height: 1px;
@@ -293,12 +296,13 @@
 <body>
 
 <canvas id="canvas"></canvas>
+<canvas id="snow-canvas"></canvas>
 
 <div class="topbar">
   <div class="topbar-left">
     <span><span class="dot"></span>otonami</span>
     <span class="sep">/</span>
-    <span>v2.0</span>
+    <span>v1.0</span>
   </div>
   <div class="topbar-right">
     <span id="clock">00:00:00</span>
@@ -350,16 +354,8 @@ updateClock();
 setInterval(updateClock, 1000);
 
 /* ═══════════════════════════════════════════════════════
-   ФОНОВАЯ ВОЛНА — полностью голубая
+   ХЕЛПЕРЫ ЦВЕТА
    ═══════════════════════════════════════════════════════ */
-const canvas = document.getElementById('canvas');
-const ctx = canvas.getContext('2d');
-
-const COLORS = {
-  primary: '#cde8fa',   // светлый голубой — верхняя волна
-  accent:  '#7fb8d8'    // мягкий голубой — нижняя зеркальная
-};
-
 function hexToRgb(hex) {
   hex = hex.replace('#', '');
   return [
@@ -372,6 +368,17 @@ function rgbaStr(hex, alpha) {
   const [r, g, b] = hexToRgb(hex);
   return `rgba(${r},${g},${b},${alpha})`;
 }
+
+/* ═══════════════════════════════════════════════════════
+   ФОНОВАЯ ВОЛНА — голубая (без изменений)
+   ═══════════════════════════════════════════════════════ */
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+const COLORS = {
+  primary: '#cde8fa',
+  accent:  '#7fb8d8'
+};
 
 function resize() {
   const scale = window.devicePixelRatio > 1 ? 2 : 1.5;
@@ -419,7 +426,6 @@ function draw() {
   const halfW = Math.floor(width / 2);
   const PX = 2;
 
-  /* верхняя волна — светлый голубой */
   for (let i = 0; i < N; i++) {
     const t = i / (N - 1);
     const edge = Math.sin(t * Math.PI);
@@ -436,7 +442,6 @@ function draw() {
     ctx.fillRect(x - (x % PX), y - PX, PX, PX);
   }
 
-  /* нижняя зеркальная — мягкий голубой */
   for (let i = 0; i < N; i++) {
     const t = i / (N - 1);
     const edge = Math.sin(t * Math.PI);
@@ -465,6 +470,106 @@ function draw() {
 }
 
 draw();
+
+/* ═══════════════════════════════════════════════════════
+   СНЕГ — в голубых тонах
+   ═══════════════════════════════════════════════════════ */
+const snowCanvas = document.getElementById('snow-canvas');
+const sctx = snowCanvas.getContext('2d');
+
+function resizeSnow() {
+  const scale = window.devicePixelRatio > 1 ? 2 : 1.5;
+  snowCanvas.width  = Math.floor(window.innerWidth / scale);
+  snowCanvas.height = Math.floor(window.innerHeight / scale);
+  snowCanvas.style.width  = window.innerWidth + 'px';
+  snowCanvas.style.height = window.innerHeight + 'px';
+  sctx.imageSmoothingEnabled = false;
+}
+window.addEventListener('resize', resizeSnow);
+resizeSnow();
+
+/* цвета снега — все из голубой палитры страницы, без янтаря */
+const SNOW_COLORS = [
+  '#cde8fa',   // fg-bright — светлый голубой
+  '#a8d4f0',   // fg — основной голубой
+  '#7fb8d8',   // fg-soft — мягкий голубой
+  '#5c7f95',   // fg-dim — приглушённый
+  '#7fa8c0'    // fg-mid — средний
+];
+
+const SNOW_COUNT = 140;
+const flakes = [];
+
+function makeFlake(atTop) {
+  return {
+    x: Math.random() * snowCanvas.width,
+    y: atTop ? -Math.random() * 20 : Math.random() * snowCanvas.height,
+    vy: 0.25 + Math.random() * 1.0,          // скорость падения
+    swayAmp: 0.5 + Math.random() * 1.5,      // амплитуда покачивания
+    swaySpeed: 0.01 + Math.random() * 0.03,  // скорость покачивания
+    swayPhase: Math.random() * Math.PI * 2,
+    size: Math.random() < 0.5 ? 1 : (Math.random() < 0.7 ? 2 : 3),
+    color: SNOW_COLORS[Math.floor(Math.random() * SNOW_COLORS.length)],
+    baseAlpha: 0.35 + Math.random() * 0.55,
+    twinkleSpeed: 0.005 + Math.random() * 0.02,
+    twinklePhase: Math.random() * Math.PI * 2
+  };
+}
+
+for (let i = 0; i < SNOW_COUNT; i++) {
+  flakes.push(makeFlake(false));
+}
+
+let snowTime = 0;
+
+function drawSnow() {
+  requestAnimationFrame(drawSnow);
+
+  const W = snowCanvas.width;
+  const H = snowCanvas.height;
+
+  sctx.clearRect(0, 0, W, H);
+
+  snowTime += 1;
+
+  for (let i = 0; i < flakes.length; i++) {
+    const f = flakes[i];
+
+    f.y += f.vy;
+    f.x += Math.sin(f.swayPhase + snowTime * f.swaySpeed) * f.swayAmp * 0.3;
+
+    const twinkle = 0.7 + Math.sin(f.twinklePhase + snowTime * f.twinkleSpeed) * 0.3;
+    const alpha = f.baseAlpha * twinkle;
+
+    if (f.y > H + 5) {
+      const nf = makeFlake(true);
+      Object.assign(f, nf);
+      continue;
+    }
+    if (f.x < -5) f.x = W + 5;
+    if (f.x > W + 5) f.x = -5;
+
+    sctx.fillStyle = rgbaStr(f.color, alpha);
+    sctx.fillRect(
+      Math.floor(f.x),
+      Math.floor(f.y),
+      f.size,
+      f.size
+    );
+  }
+}
+
+drawSnow();
+
+let snowResizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(snowResizeTimer);
+  snowResizeTimer = setTimeout(() => {
+    flakes.forEach(f => {
+      f.x = Math.random() * snowCanvas.width;
+    });
+  }, 200);
+});
 </script>
 </body>
 </html>
